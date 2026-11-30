@@ -1,15 +1,30 @@
-# RAD LIFE: Hospital Chronicles — Expanded Alpha
+# RAD LIFE — Hospital Chronicles: Beyond the Lead
 
-A standalone offline-capable browser game. Upload all files to the root of your existing GitHub Pages repository and commit. Keep the same published URL. The service worker updates its cache on the new version. Back up your career first. New fields are initialized on old V0.3 saves using the same storage key; this migration is not exhaustively tested.
+**Learn the job. Survive the chaos. Build your reputation. Leave a legend.**
 
-## Controls
-Tap to walk, hold the directional pad, or use WASD/arrows. ACTION interacts with the nearest room. Phone contains career, social, equipment, finance and union menus. Specialty cases are accessible from the specialty wing and OJT. Menus can scroll on very short screens; the main game does not scroll. Sound and music are optional.
+Consolidated playable development build. No paid engine, AI service or subscription is required. Existing `radlife.v03` career storage key retained. Back up your game before updating.
 
-## Included
-Original V0.3 exam flow, reputation, ScrubTalk, multiple views, fictional technique presets, portrait/landscape, portables and timed encounters. Expanded shaded procedural pixel art and larger portraits; more characters; new specialty wing, town and administration; nine simplified specialty case flows; three-question registry, OJT applications, mentoring; staff relationships, favors, romance, personal finances, equipment wear, shift bidding, call, fictional pay rules, grievances, seasonal progression, retirement, New Game+, Tycoon with separate budget, daily/custom/sandbox modes, supernatural quest and badges. Classic V0.2 is retained as classic.html.
+## Install or update
+Extract the archive. Upload all 26 files directly to the root of your existing GitHub Pages repository, including all `sfx-*.mp3` files, the title artwork, scripts, manifest and service worker. Commit changes. Reopen your existing GitHub Pages address. Do not upload the ZIP itself. The service worker has a new cache version and lists all required assets. Actual live deployment and offline reload still require testing.
 
-## Important limitations
-This is an alpha, not all roadmap features are complete. Art is original procedural pixel art rather than Stardew Valley-quality production sprite sets. Specialty cases are branching choices rather than detailed unique equipment simulations. Daily challenge is a high-event preset rather than a rotating leaderboard. The commute, transport, finances, relationships, management and retirement are simplified. Full autonomous NPC schedules and memories, randomized floor layouts, comprehensive anatomy/PACS validation, advanced real-life technique and treatment, detailed driving, full family simulation, robust inspection and discipline systems, and polished animations remain unfinished. The game is for entertainment only; clinical settings and fictional labor contract rules must never guide real care or real labor decisions.
+## Gameplay
+- Portrait and landscape, main game fits on one screen; very short menu panels can scroll.
+- Tap to walk, directional pad or keyboard. ACTION interacts with nearest location. Hospital directory opens all available departments.
+- 13 maps: main, inpatient, specialty wing, administration, home, town, secret basement, commute, StarBroke cafe, parking, ER, CT/MRI, IR/OR/Cath.
+- 75 patient profiles, 63 staff characters including 20 fixed trainer personalities. Returning patients, branching replies, cooldowns and new major encounter variants. Baseline legendary category remains 2.5% at Normal frequency.
+- 14 general radiography exam types with multiple projections where applicable; positioning, marker placement, centering, tube angle, SID/OID, collimation, protection, technique, simulated image feedback, grades, practice and competency sign-offs.
+- Isolation PPE, second-tech consultations, random hallway quizzes, trainer feedback and mistake history; four 8-item legendary collections.
+- Separate specialty knowledge assessment after ten qualifying specialty practice cases, in addition to the prior specialty training and branching case flows.
+- Existing ScrubTalk, reputation, relationships, OJT, registry, pay, job bidding, shopping, Tycoon, on-call, retirement, hidden mysteries and other game modes retained.
+- Distinct procedural pixel environments, Enhanced/Balanced/Classic options, 14 original synthesized audio files (six loops, five effects, three synthesized announcements). Audio starts after a user gesture, subject to browser policies. No actual hospital recordings or patient data are included.
 
-## Checks
-JavaScript syntax checked; Chromium smoke test using injected HTML and simulated local storage: creation, main screen, phone, Tycoon hiring and day progression, CT OJT case and landscape page height. Actual hosted service worker, physical iPhone, all branches and long-term balance not tested.
+## Verification
+JavaScript syntax checked. Chromium smoke test with injected HTML and simulated local storage: title, character creation, commute/coffee/clock-in, an elbow exam through two views and grade, portrait/landscape fit, and no uncaught page errors in that flow. All service-worker asset paths checked on disk. Local network access blocked by browser policy; actual hosted service worker, audio playback on iPhone, save migration across all career states, and full gameplay branches not tested. See screenshots separately.
+
+## Limitations
+This is not a production-complete V1.0 game. Art is original procedural retro pixel art, not commercial-quality hand-drawn Stardew Valley assets. Audio is synthesized, not recorded hospital ambience. NPC memories and schedules, specialization, lifestyle, management, economy, transport, clinical equipment and retirement are simplified. Full autonomous NPC simulation, randomized floor layouts, comprehensive family simulation, detailed specialty equipment/independent procedural simulation, and exhaustive content balancing remain unfinished. The radiographs, techniques, projections, PPE scenarios and fictional labor contract rules are entertainment simulations, not clinically validated or applicable to real patient care or actual labor decisions. The approved title artwork uses the wording 'Leave your legacy'; menu tagline uses 'Leave a legend.'
+
+## Morning routine and attendance update
+New careers and the next workday start at home, with randomized wake-up time, hygiene, breakfast, scrubs and snooze choices. No departure-time reset. StarBroke estimates may be fast or unexpectedly delayed; abandon the queue or wait. Parking has variable availability and a live clock-in timer (two real seconds per game minute while the parking world is visible). Walk to the marked time clock and press ACTION. Menus pause the countdown. Late arrivals affect management reputation and stress; repeated late arrivals in the recent timecard trigger fictional coaching records. On-time arrivals earn XP and a streak bonus. Phone → Attendance / timecard records recent arrivals. Existing save key retained; export backup before updating. New morning logic applies to career mode only. Old saves mid-shift continue normally until the next workday. Bathroom and closet artwork and parking details added; main graphics and synthesized audio remain from the previous release.
+
+Verification: injected-HTML Chromium test with simulated local storage passed morning tasks, coffee order, parking countdown reaching late arrival, trainer dialogue, assigned exam after clock-in, saved attendance reload, on-time arrival and portrait viewport fit. Live GitHub Pages, actual mobile audio and service worker not tested.

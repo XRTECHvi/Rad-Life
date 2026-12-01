@@ -20,7 +20,7 @@ function coreSceneDraw(){
  let tall=matchMedia('(orientation: portrait)').matches;c.height=tall?350:270;g.clearRect(0,0,560,c.height);g.imageSmoothingEnabled=false;
  let backdrop=(typeof sceneImages!=='undefined'&&o.port)?sceneImages[S.location==='er'?'er':'inpatient']:coreRoom;if(backdrop.complete&&backdrop.naturalWidth)g.drawImage(backdrop,0,0,560,c.height);else{g.fillStyle='#41646d';g.fillRect(0,0,560,c.height)}
  g.save();if(tall)g.translate(0,56)
- let upright=/upright|standing|facing|erect/i.test(a.position||'')&&!o.port;let bed=o.port,baseY=202,px=280;
+ let upright=(/upright|standing|facing|erect/i.test(a.position||'')||(e.n==='Chest'&&a.position==='Lateral'))&&!o.port;let bed=o.port,baseY=202,px=280;
  coreOval(g,282,253,155,9,'#172d3855');
  if(upright){coreRect(g,395,76,15,170,'#b3c9cc','#627c88');coreRect(g,368,92,53,100,'#b9d1d1','#698b96');coreRect(g,374,100,41,83,'#2c5161','#172f3d');corePatient(g,333,155,true,o.patient[3],o.patient[2],a.position);}
  else {

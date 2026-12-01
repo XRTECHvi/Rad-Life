@@ -43,3 +43,16 @@ The room background is a dedicated asset; characters and most world maps still
 use simplified procedural sprites. This is a core development preview, not a
 complete polished 16-bit rebuild or a Godot migration. The audio is synthetic,
 not recorded in a hospital. No real employer branding was added.
+
+
+## Startup recovery update
+The main index.html now embeds all six game scripts, and shows a startup error if initialization fails. The cache version is updated; optional asset downloads no longer block cache installation. Existing save keys remain unchanged. For an existing complete installation replace index.html and sw.js at the same repository root. For a fresh install upload the entire ZIP contents.
+
+## Story Campaign Edition — playable development preview
+Upload all files at the repository root (not the enclosing folder). Open GitHub Pages, choose Story Campaign or X-Ray Superstar from the title menu. The original career modes and artwork remain. Story saves use `radlife.story.v1`, separate from original career saves; Superstar records use `radlife.superstar.v1`. The simulator uses disposable state. Back up your previous build and browser data before updating. Story saves are local to the browser/site and do not transfer between repositories or devices.
+
+Implemented: adjustable 2–120 minimum days per semester; four semester gates; opening prologue and portrait customization; classroom lecture/homework/study and short written quizzes; timed practicals; eight fictional school signoffs (ten qualifying practices per exam); worklist, tracking and classmate interactions; popup exam controls, visible tube and stepwise demonstration; per-projection scoring; final trauma mission, fictional registry and job selection; ER/ICU competing requests, delegation and basic UOR review; separate Superstar practice and records. Prior fall probabilities remain 5% fall / 10% near miss when an unsafe transfer occurs; eligible portable IV dislodgement 2%, 1% with requested assistance. These are fictional simulation probabilities.
+
+Limitations: clinical curriculum and techniques are unvalidated and intentionally simplified. The log is a subset, not the official ARRT checklist. Campaign uses scene-based navigation, not yet integrated walking routes or distinct hospital maps; classmate storylines, school assignments and post-graduation systems are limited, and there is no full dismissal, romance, union grievance, online leaderboard, or retirement integration in Story Campaign. Classroom artwork is a simplified SVG; existing patient sprites and synthesized sound remain. Small panels may scroll. Independent assessments suppress instructional help but permit safety assistance. No real clinical guidance or credentials.
+
+Testing: Chromium isolated in-memory HTML/asset test (browser navigation restricted in this environment; storage mocked). Started a new student, advanced prologue, completed a three-view hand practice and recorded competency progress; tested popup options and a 15-degree angle control, hidden assessment hints, semester gate, academic score, UOR review using a seeded incident, finale/registry/job/worklist using seeded late-game state. No JavaScript page errors in these paths. No complete four-semester playthrough, live GitHub deployment, actual offline service-worker test or physical iPhone test.

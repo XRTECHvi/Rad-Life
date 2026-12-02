@@ -1,3 +1,15 @@
+# RAD LIFE v4.5 playtest
+
+See [V4.5 tabletop close-up](V45-TABLETOP-CAMERA.md) for automatic hand and wrist framing.
+
+# RAD LIFE v4.4 Student Trainer playtest
+
+See [V4.4 multi-view practice](V44-PROCEDURE-SERIES.md) for the 2027 default and full-series drills.
+
+# RAD LIFE v4.3 Student Trainer playtest
+
+See [V4.3 Student Trainer notes](V43-STUDENT-TRAINER.md) for save controls, the checklist, and rollout notes.
+
 # RAD LIFE v4.2 mobile playtest
 
 See [V4.2 mobile playtest notes](V42-MOBILE-PLAYTEST.md) for changes and what to test next.

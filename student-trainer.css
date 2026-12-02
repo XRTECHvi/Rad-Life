@@ -1,0 +1,18 @@
+#student-trainer{box-sizing:border-box;width:min(46rem,calc(100% - 1rem));max-height:min(87dvh,48rem);overflow:auto;border:1px solid #6a8d9d;border-radius:16px;background:#132b38;color:#f0f4ef;padding:1rem;line-height:1.4;overscroll-behavior:contain}
+#student-trainer::backdrop{background:#05161bda}
+#student-trainer h2{margin:0;font-size:1.35rem}
+#student-trainer p{margin:.6rem 0}
+#student-trainer select,#student-trainer input,#student-trainer button{box-sizing:border-box;min-height:44px;font:inherit}
+#student-trainer input,#student-trainer select{display:block;width:100%;padding:.45rem;border:1px solid #6a8d9d;border-radius:7px;background:#183747;color:inherit}
+#student-trainer .trainer-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,10rem),1fr));gap:.6rem}
+#student-trainer .trainer-card{padding:.45rem .7rem;margin:.4rem 0;border:1px solid #54788b;border-radius:8px;background:#203d4b}
+#student-trainer summary{min-height:40px;cursor:pointer;padding-block:.45rem;box-sizing:border-box}
+#student-trainer .trainer-drill{border-top:1px solid #54788b;padding:.55rem 0;display:grid;gap:.3rem}
+#student-trainer .trainer-group-label,#student-trainer .trainer-drill span{color:#b9d5d9}
+#student-trainer .trainer-actions,#student-trainer .trainer-bottom{display:flex;gap:.5rem;align-items:center;flex-wrap:wrap}
+#student-trainer .trainer-bottom{position:sticky;bottom:-1rem;background:#132b38;padding:.5rem 0}
+#student-trainer .trainer-bottom a{color:#b9e3ec}
+#student-trainer-open{margin:4px 0;min-height:44px}
+.trainer-series-progress{margin:0 0 .55rem;padding:.45rem .65rem;border:1px solid #72949c;border-radius:8px;color:#e8f0e8;background:#284655}
+.trainer-series-result{margin-top:.8rem;padding:.65rem;border:1px solid #72949c;border-radius:8px;background:#213c4b}
+.trainer-series-result button{min-height:44px;margin-top:.4rem}

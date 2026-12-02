@@ -1,3 +1,7 @@
+# RAD LIFE v4.2 mobile playtest
+
+See [V4.2 mobile playtest notes](V42-MOBILE-PLAYTEST.md) for changes and what to test next.
+
 # RAD LIFE — Hospital Chronicles: Beyond the Lead
 ## Scene System Preview
 Update the separate Core Preview GitHub repository, not your original game. This package retains the preview save key `radlife.core.preview.1`. Export a backup first. Upload all extracted files at the root, including the WebP images, JS files and audio. The service worker has a new cache version.
@@ -76,3 +80,5 @@ See PHASER-UPGRADE.md for the incremental Phaser integration, test coverage, fal
 
 ## Specialty Academy preview
 See SPECIALTY-ACADEMY.md for the new IR/MRI/CT practice mode, safety gates, tests, limitations, and separate records.
+
+See [SUPERSTAR-V41.md](SUPERSTAR-V41.md) for the V4.1 training/audio patch.

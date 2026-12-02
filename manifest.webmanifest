@@ -1,6 +1,6 @@
 {
-  "name": "RAD LIFE \u2014 Scene System Preview",
-  "short_name": "RAD Preview",
+  "name": "RAD LIFE: Hospital Chronicles",
+  "short_name": "RAD LIFE",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

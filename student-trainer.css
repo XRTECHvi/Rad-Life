@@ -16,3 +16,16 @@
 .trainer-series-progress{margin:0 0 .55rem;padding:.45rem .65rem;border:1px solid #72949c;border-radius:8px;color:#e8f0e8;background:#284655}
 .trainer-series-result{margin-top:.8rem;padding:.65rem;border:1px solid #72949c;border-radius:8px;background:#213c4b}
 .trainer-series-result button{min-height:44px;margin-top:.4rem}
+#lab-exam-directory{display:grid;gap:.55rem}
+#lab-exam-directory label{display:grid;gap:.28rem;color:#b9d5d9}
+#lab-exam-directory select{width:100%;min-height:40px;padding:.36rem;color:#e9f4f5;border:1px solid #678b99;border-radius:7px;background:#193542;font:inherit}
+.lab-areas{display:flex;flex-wrap:wrap;gap:5px}
+.lab-areas button{min-height:43px;white-space:normal;flex:1 1 94px;font-size:12px;padding:.4rem .45rem}
+.lab-areas button[aria-pressed=true]{background:#34695e;border-color:#8fc4ac}
+.lab-exam-results .trainer-card,.lab-another-exam{border:1px solid #567788;border-radius:8px;margin:.35rem 0;padding:.35rem .55rem;background:#203d4b}
+.lab-exam-results summary,.lab-another-exam>summary{min-height:38px;cursor:pointer;padding:.48rem .1rem}
+.lab-exam-results .trainer-group-label{color:#b9d5d9;font-size:12px}
+.lab-exam-results .lab-group-heading{margin:.2rem 0}
+.lab-exam-results .trainer-card p{margin:.4rem 0;font-size:12px}
+.lab-exam-results .trainer-card .lab-areas{margin:.3rem 0}
+.lab-exam-results .trainer-card>button{white-space:normal}

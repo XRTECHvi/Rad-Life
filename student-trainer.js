@@ -47,6 +47,80 @@
     return ['Practice: '+label(entry.practice),'Simulation: '+label(entry.simulation)];
   }
   function available(item){return (item.drills||[]).filter(n=>Object.hasOwn(protocols,n))}
+  const areas=[
+    ['head','Skull & head',r=>r.group==='Head'],
+    ['chest','Chest & shoulder',r=>r.group==='Chest and thorax'||['Clavicle','Shoulder','Scapula','Acromioclavicular joints','Shoulder or humerus trauma'].includes(r.name)],
+    ['abdomen','Abdomen & pelvis',r=>r.group==='Abdomen'||['Pelvis','Hip','Recumbent cross-table lateral hip','Sacrum or coccyx','Sacroiliac joints'].includes(r.name)],
+    ['upper','Upper extremities',r=>r.group==='Upper extremity'||r.name==='Clavicle'],
+    ['lower','Lower extremities',r=>r.group==='Lower extremity'],
+    ['spine','Spine & pelvis',r=>r.group==='Spine and pelvis']
+  ].concat(['Fluoroscopy','Mobile C-arm','Mobile X-ray','Pediatric','Geriatric'].map(g=>[g,g,r=>r.group===g]));
+  const related={
+    'Pelvis':['Pelvic inlet','Pelvic outlet','Judet views (iliac and obturator)']
+  };
+  const expandCourse=(card,item)=>{
+    const drill=available(item);
+    card.append(make('p',item.group+' · '+(item.status==='mandatory'?'Mandatory':'Elective'),{className:'trainer-group-label'}));
+    if(!drill.length)card.append(make('p','Listed only: 3D drill not built yet.'));
+    const additions=related[item.name];
+    if(additions)card.append(make('p','Planned projections: '+additions.join(', ')+'. These are not separate ARRT checklist entries.'));
+    return drill;
+  };
+  let selectedArea='', selectedOfficial='';
+  function labDirectory(){
+    const directory=make('div',null,{id:'lab-exam-directory'});
+    const nav=make('div',null,{className:'lab-areas'});
+    nav.setAttribute('aria-label','Exam groups');
+    const result=make('div',null,{className:'lab-exam-results',id:'lab-group-exams'});
+    const navButtons=[];
+    function drawArea(){
+      result.replaceChildren();
+      const area=areas.find(a=>a[0]===selectedArea);
+      let label=selectedOfficial||area?.[1];
+      if(!label){
+        result.append(make('p','Choose a group to see its exams.',{className:'info'}));
+        return;
+      }
+      const subset=data.editions[edition.value].filter(r=>selectedOfficial?r.group===selectedOfficial:area[2](r));
+      result.append(make('h3',label,{className:'lab-group-heading'}));
+      for(const item of subset){
+        const card=make('details',null,{className:'trainer-card'});
+        const drill=available(item);
+        card.append(make('summary',item.name+(drill.length?'':' · Listed only')));
+        expandCourse(card,item);
+        if(seriesNames.has(item.name)&&drill.length>1){
+          card.append(button((sessionMode==='Simulation'?'Simulate':'Practice')+' full '+item.name.toLowerCase(),()=>startSeries(item,sessionMode)));
+        }
+        const choices=make('div',null,{className:'lab-areas'});
+        for(const name of drill) choices.append(button(name,()=>begin(name,sessionMode)));
+        card.append(choices);
+        result.append(card);
+      }
+    }
+    for(const [id,label] of areas){
+      const b=button(label,()=>{
+        selectedArea=id;selectedOfficial='';
+        official.value='';
+        for(const [key,node] of navButtons)node.setAttribute('aria-pressed',String(key===id));
+        drawArea();
+      });
+      b.setAttribute('aria-controls','lab-group-exams');
+      b.setAttribute('aria-pressed',String(id===selectedArea&&!selectedOfficial));
+      navButtons.push([id,b]);nav.append(b);
+    }
+    const official=make('select',null,{id:'lab-official-section'});
+    option(official,'','Choose an official section');
+    for(const g of data.groups)option(official,g,g);
+    official.value=selectedOfficial;
+    official.onchange=()=>{
+      selectedOfficial=official.value;if(selectedOfficial)selectedArea='';
+      for(const [key,node] of navButtons)node.setAttribute('aria-pressed',String(key===selectedArea&&!selectedOfficial));
+      drawArea();
+    };
+    directory.append(nav,label('ARRT sections · '+edition.value,official),result);
+    drawArea();
+    return directory;
+  }
   function begin(exam, mode){
     if(sessionOpen)return;
     selectedGroup=Object.keys(groups).find(g=>groups[g].includes(exam))||selectedGroup;
@@ -124,8 +198,8 @@
       const drill=available(item);
       const card=make('details',null,{className:'trainer-card'});
       const head=make('summary',item.name+' · '+(item.status==='mandatory'?'Mandatory':'Elective')+' · '+(drill.length?'3D drills available':'Listed only'));
-      card.append(head,make('p',item.group,{className:'trainer-group-label'}));
-      if(!drill.length)card.append(make('p','This procedure is in the reference checklist. A 3D drill isn’t available yet.'));
+      card.append(head);
+      expandCourse(card,item);
       if(seriesNames.has(item.name)&&drill.length>1){
         const actions=make('div',null,{className:'trainer-actions'});
         actions.append(button('Practice full '+item.name.toLowerCase(),()=>startSeries(item,'Practice')),button('Simulate full '+item.name.toLowerCase(),()=>startSeries(item,'Simulation')));
@@ -174,6 +248,15 @@
       $('panel').querySelectorAll('[data-group],[data-start],#progress').forEach(el=>{el.hidden=true;el.style.display='none'});
       $('panel').prepend(make('p',series.name+' · View '+(series.index+1)+' of '+series.views.length,{className:'trainer-series-progress'}));
       const change=$('mode-menu');if(change)change.textContent='Exit series';
+    }
+    const menu=$('quick-exam-menu');
+    if(menu){
+      if(series)menu.hidden=true;
+      else if(sessionExam){
+        const wrapper=make('details',null,{className:'lab-another-exam'});
+        wrapper.append(make('summary','Choose another exam'),labDirectory());
+        menu.replaceWith(wrapper);
+      } else menu.replaceWith(labDirectory());
     }
     if(!sessionMode&&!document.getElementById('student-trainer-open')){
       const launch=button('Student Trainer · ARRT procedure checklist',open);

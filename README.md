@@ -1,3 +1,7 @@
+# RAD LIFE v4.6 playtest
+
+See [V4.6 Story audio and exam groups](V46-STORY-AUDIO-EXAM-GROUPS.md) for music, overhead pages, and the 3D exam picker.
+
 # RAD LIFE v4.5 playtest
 
 See [V4.5 tabletop close-up](V45-TABLETOP-CAMERA.md) for automatic hand and wrist framing.

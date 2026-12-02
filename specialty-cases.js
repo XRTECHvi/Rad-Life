@@ -1,0 +1,26 @@
+/* Fictional technologist training cases. Not a clinical protocol or device manual. */
+(function(root){
+const common=[['identity','Verify patient and order'],['team','Confirm team review and approved plan'],['safety','Complete department safety checks']];
+const ir=(id,title,role,view,task,alert)=>({id,title,mod:'IR',role,view,task,alert,checks:[...common,['timeout','Participate in time-out'],['sterile','Confirm sterile field and supplies with team'],['ppe','Check radiation protection and monitoring']],choices:['Fluoroscopy','DSA','Ultrasound'],options:['Fluoroscopy','DSA','Ultrasound']});
+const mr=(id,title,coil,seq,region)=>({id,title,mod:'MRI',coil,seq,region,checks:[['identity','Verify patient and order'],['screen','MR screening reviewed by qualified staff'],['implant','Implant status and conditions cleared'],['metal','Remove unsafe items; control room access'],['comfort','Hearing protection, padding and patient communication']],role:'Select a coil and review the prescribed sequence list with the supervising MR technologist.'});
+const ct=(id,title,region,window,contrast)=>({id,title,mod:'CT',region,window,contrast,checks:[['identity','Verify patient and order'],['protocol','Confirm approved protocol and coverage'],['contrast','Review contrast status and safety clearance'],['position','Position and center patient; explain instructions']],role:'Prepare the patient and run a simulated approved protocol. Inspect the reconstructions before transfer.'});
+const cases=[
+ir('picc','PICC placement','Support ultrasound and fluoroscopic imaging; document final images for physician review.','Fluoroscopy','Document line position','Unexpected patient movement'),
+ir('tunneled','Tunneled dialysis catheter','Prepare the room and assist the physician with ultrasound and fluoroscopic imaging.','Fluoroscopy','Document final imaging','Sterile field concern'),
+ir('fistulogram','Dialysis fistulogram / angioplasty','Assist with vascular imaging and comparison of pre- and post-treatment runs.','DSA','Compare runs','Patient reports discomfort'),
+ir('angiogram','Lower-extremity angiogram','Assist with vascular imaging, positioning and image labeling.','DSA','Document vascular series','Motion during acquisition'),
+ir('embol','Embolization','Assist the interventional radiologist with vascular imaging and documentation.','DSA','Save comparison series','Contrast safety concern'),
+ir('neph','Nephrostomy placement / exchange','Support physician-directed imaging and document tube position.','Fluoroscopy','Document tube position','Drainage equipment concern'),
+ir('drain','Abscess drainage','Prepare supplies and assist the physician with ultrasound imaging and documentation.','Ultrasound','Document target and final images','Patient condition changes'),
+ir('biopsy','Image-guided biopsy','Assist with imaging, specimen handoff and documentation.','Ultrasound','Confirm specimen handoff with team','Specimen labeling concern'),
+ir('para','Paracentesis / thoracentesis','Assist with ultrasound imaging, supplies and specimen documentation as appropriate.','Ultrasound','Document procedure support','Patient reports new symptoms'),
+ir('neuro','Cerebral angiogram / thrombectomy support','Assist the neurointerventional team with imaging and documentation; physician controls treatment.','DSA','Save physician-requested series','Unexpected neurologic change'),
+mr('brain','MRI brain','Head',['Localizer','T1','T2','FLAIR','DWI'],'head'),mr('cspine','MRI cervical spine','Spine',['Localizer','T1','T2','STIR'],'spine'),mr('lspine','MRI lumbar spine','Spine',['Localizer','T1','T2','STIR'],'spine'),mr('knee','MRI knee','Extremity',['Localizer','PD','T2 fat sat','T1'],'knee'),mr('shoulder','MRI shoulder','Extremity',['Localizer','PD','T2 fat sat','T1'],'knee'),mr('mrcp','MRCP','Body',['Localizer','T2','MRCP'],'abdomen'),
+ct('head','CT head without contrast','head','Brain','Without contrast'),ct('chest','CT chest','chest','Lung','Without contrast'),ct('abd','CT abdomen / pelvis','abdomen','Soft tissue','With contrast (team cleared)'),ct('stone','CT renal stone study','abdomen','Soft tissue','Without contrast'),ct('csp','CT cervical spine','spine','Bone','Without contrast'),ct('cta','CTA chest (PE study)','chest','Soft tissue','With contrast (team cleared)')];
+const byMod=m=>cases.filter(c=>c.mod===m);
+function newCase(c){return {checks:{},choice:'',protocol:'',contrast:'',seq:[],displaySeq:'T1',localizer:false,scout:false,range:false,center:false,review:false,captured:false,documented:false,alert:false,resolved:false,errors:0,angle:0,slice:50,window:'Soft tissue',plane:'Axial',level:50,width:50,paused:false};}
+function ready(c,s){return c.checks.every(([k])=>s.checks[k]);}
+function canCapture(c,s){if(!ready(c,s)||s.alert&&!s.resolved)return false;if(c.mod==='IR')return s.choice===c.view;if(c.mod==='MRI')return s.choice===c.coil&&s.localizer&&s.seq.length===c.seq.length-1&&c.seq.slice(1).every(x=>s.seq.includes(x));return s.protocol===c.title&&s.contrast===c.contrast&&s.center&&s.scout&&s.range;}
+function canFinish(c,s){return canCapture(c,s)&&s.captured&&s.review&&s.documented&&(c.mod!=='CT'||s.window===c.window);}
+const api={cases,byMod,newCase,ready,canCapture,canFinish};if(typeof module!=='undefined')module.exports=api;else root.RadSpecialty=api;
+})(typeof window!=='undefined'?window:globalThis);

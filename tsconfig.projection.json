@@ -1,0 +1,1 @@
+{"compilerOptions":{"target":"ES2019","module":"none","strict":true,"outFile":"radiograph-engine.js","removeComments":false,"noEmitOnError":true},"files":["src/radiograph.ts"]}

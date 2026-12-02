@@ -1,0 +1,9 @@
+# RAD LIFE — Phase 2: Three.js rendering bridge
+
+Uses locally bundled Three.js revision 188dev from the supplied development archive (MIT license in vendor/three/LICENSE). No CDN, account, backend or paid dependency. Serve over HTTP(S), e.g. GitHub Pages. Direct file:// module loading may fail and retain the legacy view.
+
+The existing lab geometry functions now emit a parallel stream of box, ellipsoid and tapered-cylinder primitives. Three.js turns these into instanced meshes, with smooth shading, depth testing, physical materials, perspective camera and lighting. The existing procedural patient and equipment geometry, controls, beam, grading, and Phase 1 attenuation engine remain authoritative. The 3D: Three.js / Legacy button changes only the room renderer. Automatic fallback handles module import and WebGL failures. The renderer uses on-demand frames, reusable geometries/materials and a 1.5 pixel-ratio cap; actual iPhone performance remains unmeasured. Service-worker asset list includes the local modules. No save keys or campaign files changed. Keep the same hosting origin and back up your saves before updating.
+
+Testing: original projection tests passed, JavaScript syntax checks passed. Isolated Chromium UI test with a renderer test double passed mesh construction, camera preset, renderer switching, chest acquisition with Ray path, simulated save, hand exam, landscape and no page errors. Actual WebGL initialization was blocked in this environment, so GPU appearance and performance are NOT verified. Offline service worker and full career playthrough are not verified. Detailed GLB anatomy and equipment, clinical validation and Phaser remain future work. This is a development preview, not a finished graphical overhaul.
+
+The supplied development build may be unstable; prefer a stable Three.js release for production after device testing.

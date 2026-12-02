@@ -1,0 +1,32 @@
+# RAD LIFE — Architecture Upgrade, Phase 1
+
+Baseline: RAD-LIFE-Master-Music-Update.zip, December 1, 2026. This is an incremental upgrade, not a new game.
+
+## Implemented
+- `src/radiograph.ts` is a strict TypeScript, renderer-independent synthetic projection core. It takes plain geometry, anatomy and technique values and returns RGBA film pixels, relative attenuation and the exposed field. Units are metres and degrees as indicated. It integrates exact finite ray/ellipsoid intersections, with conservative perspective bounds, deterministic noise, collimation, motion smear, and detector positioning. Signed relative tissue weights are inherited from the legacy procedural anatomy; they are not measured attenuation coefficients.
+- `radiograph-engine.js` is compiled and embedded in `lab3d.html` so no npm/CDN, server or module loader is needed to play. The lab's Exam tab offers Ray path (default) and Legacy. If the ray engine is unavailable or throws, the existing generator is used. The acquisition report identifies the engine actually used. The scoring, exam choices, controls, record format and sound are unchanged.
+- `sw.js` has a new cache version and includes the compiled engine. All original files are included; the main entry, all career/story/legacy game code, music and art are byte-identical to the baseline. The existing localStorage keys are untouched. This upgrade does not migrate or clear any saves. Saves are scoped to the original site/browser; export existing saves where supported before deploying and use the same Pages URL. The older game already limits retained lab records to 200, unchanged here.
+- The lab remains a separate experimental area; story examinations and original Superstar mode still use their existing implementations. No medical claims; this is a game and its models, scoring and synthetic film are not clinically validated.
+
+## Run and verify
+1. Back up the existing project and career data. Extract all files into the existing repository root, not an extra folder; keep `index.html` as the entry point. Preview on a static server, then publish only after checking the existing game and saves. No paid runtime service or build step needed for players.
+2. Open Superstar 3D from the title menu. On the Exam tab verify identity, choose Ray path, and Acquire. Adjust tube, patient or detector geometry and compare results. To compare, use Exam > Legacy and reacquire. The engine selection is not saved and does not alter career records.
+3. For development, run `tsc -p tsconfig.projection.json` with TypeScript installed, then `node tests/projection.test.cjs`. Run `python tools/sync-lab.py` after changing the compiled module or `lab3d.js`; this keeps standalone HTML synchronized. Then rerun tests before publishing.
+
+## Actual verification in this environment
+- Strict TypeScript compile and Node syntax checks passed.
+- Unit tests passed: analytic ray lengths, source inside geometry, finite detector cutoff, sheared anatomy, conservative projected bounds against brute-force intersection, collimation, tube angle, detector rotation, magnification, motion, exposure-dependent noise, deterministic output and film-size guard.
+- Isolated Chromium with synthetic storage: verified new/legacy image switch, existing lab record retained when saving new exam, career/story sentinel keys untouched, all six lab projections acquired, landscape and portrait interface checked; title menu loaded with all original modes. No JS page errors on tested paths. Main/legacy source and all existing assets verified byte-identical. First chest acquire including browser click/render overhead was roughly 0.17–0.28 s in isolated desktop Chromium; not an iPhone performance measurement.
+- Network DNS and browser HTTP/file navigation were restricted. Could not download Phaser/Three.js/Babylon.js, clinically convincing GLB assets, or test real service-worker cache, Safari/iPhone hardware, full campaign playthrough, browser audio or a live Pages deployment. Do not represent these as completed.
+
+## Next incremental phases (not implemented)
+| Phase | Work | Acceptance gate |
+| --- | --- | --- |
+| 2 — modular core | Isolate immutable content IDs, typed exam/session interfaces and save adapters without changing existing storage keys. Add versioned export/import with backups and round-trip fixtures. | All legacy saves load; campaign, career modes and music regression tests pass. |
+| 3 — Three.js pilot | Vendor a pinned, licensed Three.js release and glTF loader locally. Build a separate WebGL2 room using current geometry coordinates and control events; keep existing Canvas room selectable. | Patient and equipment pose match old controls; 360 orbit, beam, tube, detector and mobile touch work; acceptable memory/FPS on actual iPhone. |
+| 4 — anatomy and equipment | Source or create redistributable GLB rigged patient, skeleton and realistic wall Bucky, table, overhead tube, portable machine. Verify asset-specific licenses, attribution, alignment and joint limits. Mesh/material data feed attenuation model independently of scene appearance. | Anatomical and equipment review; projection behavior reviewed against references, not generic canned images. |
+| 5 — Phaser pilot | Vendor Phaser locally; implement one exploration room with tilemap, collision, existing room IDs, sprites, animation and transitions. Bind events to current career logic via adapter. | Existing map interactions, tasks, navigation, timing and saves remain correct; old map selectable. Expand room by room. |
+| 6 — campaign integration | Connect tested 3D examinations to existing story/career scoring through typed events. Preserve existing grading unless explicitly revised and validated. Add Web Audio mixing for existing music and effects. | Competency, rewards, progression, repeat exams and save compatibility validated. |
+| 7 — offline/mobile/Godot | Test cache install, refresh, offline relaunch and storage export on iPhone. Use lazy load, capped pixel ratio, compressed textures and adjustable rendering quality. Keep scene data, asset manifests, dialogue and progression IDs portable JSON; Godot port reimplements rendering/logic rather than importing JS as-is. | Device tests, offline reload and migration test pass before removing fallback code. |
+
+No clinical patient data, paid subscriptions, hosted AI, or required online dependencies. Do not remove legacy paths until parity and rollback tests pass.

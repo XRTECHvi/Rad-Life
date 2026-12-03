@@ -29,3 +29,8 @@
 .lab-exam-results .trainer-card p{margin:.4rem 0;font-size:12px}
 .lab-exam-results .trainer-card .lab-areas{margin:.3rem 0}
 .lab-exam-results .trainer-card>button{white-space:normal}
+.bedside-task{display:flex;flex-wrap:wrap;gap:.35rem;padding:.52rem;border:1px solid #72949c;border-radius:8px;background:#254552;margin-bottom:.5rem}
+.bedside-task h3,.bedside-task p{flex-basis:100%;margin:.2rem 0}
+.bedside-task button{min-height:43px;white-space:normal;flex:1 1 115px}
+.bedside-task button[aria-pressed=true]{background:#38665d}
+.bedside-review-message{border-left:3px solid #e2ba6e;padding:.4rem .55rem;color:#ffe2ac}

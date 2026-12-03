@@ -1,3 +1,7 @@
+# RAD LIFE v4.7 playtest
+
+See [V4.7 bedside mobile chest](V47-MOBILE-CHEST.md) for the portable case and image-review workflow.
+
 # RAD LIFE v4.6 playtest
 
 See [V4.6 Story audio and exam groups](V46-STORY-AUDIO-EXAM-GROUPS.md) for music, overhead pages, and the 3D exam picker.

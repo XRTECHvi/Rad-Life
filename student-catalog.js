@@ -63,7 +63,7 @@
     [6,'E','Hysterosalpingography'],
     [7,'M','Multi-view mobile C-arm'],
     [7,'M','Surgical C-arm near a sterile field'],
-    [8,'M','Mobile chest'],
+    [8,'M','Mobile chest',['Mobile chest AP at bedside']],
     [8,'M','Mobile abdomen'],
     [8,'M','Mobile extremity'],
     [9,'M','Routine pediatric chest'],

@@ -53,9 +53,139 @@ function storyCareer(){storyView('Career record',`<p>${esc(st.hospital)} · ${st
 function superstar(p=0){storySlot=0;st=null;let all=storyExams,per=6;p=Math.max(0,Math.min(Math.ceil(all.length/per)-1,p));let records=JSON.parse(localStorage.getItem('radlife.superstar.v1')||'[]');storyView('X-Ray Superstar',`<p>Free practice · ${records.length} completed · Best ${Math.max(0,...records.map(x=>x.grade))}%</p>`+storyGrid(all.slice(p*per,p*per+per).map((x,i)=>[x.n,`superstarExam(${p*per+i})`])) ,storyGrid([['Previous',`superstar(${p-1})`],['Next',`superstar(${p+1})`],['Records','superstarRecords()']]),'exam-room.webp','TRAINING MODE')}
 function superstarExam(i){let n=storyExams[i].n;storyView(n,`<p>Choose a practice challenge. All patients are fictional; training scores are not clinical certification.</p>`+storyGrid([['Guided lesson',`storyPatient('${n}','guided','Laboratory')`],['Free practice',`storyPatient('${n}','free','Laboratory')`],['Timed practical',`storyPatient('${n}','timed','Laboratory')`],['Mobility challenge',`storyPatient('${n}','challenge','Laboratory')`]]),storyButton('Back','superstar()'),'exam-room.webp','TRAINING MODE')}
 function superstarRecords(){let a=JSON.parse(localStorage.getItem('radlife.superstar.v1')||'[]');storyView('Superstar records',`<p>${a.length} exams · ${a.some(x=>x.grade>=95)?'Gold rank':a.length?'Rookie rank':'Unranked'}</p>`+a.slice(0,5).map(x=>`<div class="story-line">${esc(x.n)} · ${x.grade}% · ${esc(x.mode)}</div>`).join(''),storyButton('Back','superstar()'),'exam-room.webp','TRAINING MODE')}
+const storyJokes={
+ child:[
+  ['silly','Why did the dinosaur bring crayons? It wanted to draw a rawr-trait.'],
+  ['pun','What do you call a sleepy dragon? A snore-cerer.'],
+  ['dry','My toy robot can count to ten. At eleven, it needs a snack.'],
+  ['silly','My goldfish learned a new trick. It’s called looking surprised.'],
+  ['pun','What does a cloud eat for breakfast? Thunder toast.'],
+  ['dry','The moon called in absent. Its excuse was a phase.'],
+  ['silly','The penguin wore a bow tie to the pool. It was a formal splash.'],
+  ['pun','What did the puppy call its drawing? A paw-trait.'],
+  ['dry','The turtle said it would be here in a minute. I didn’t ask whose minute.']
+ ],
+ teen:[
+  ['dry','My phone asked for screen time. I told it this wasn’t a negotiation.'],
+  ['pun','My Wi-Fi wrote a song. The chorus keeps buffering.'],
+  ['silly','My backpack has a side quest. It’s hiding the one pencil I need.'],
+  ['dry','I set five alarms. Apparently, I just started a very small band.'],
+  ['pun','The calculator and I broke up. It said I was too irrational.'],
+  ['silly','My game character travels to save the world and still can’t jump over a chair.'],
+  ['dry','My calendar called me busy. I told it to check its own schedule.'],
+  ['pun','The vending machine is my favorite DJ. It always drops the snacks.'],
+  ['silly','The school printer is great at suspense. It prints everything except the last page.']
+ ],
+ adult:[
+  ['dry','I bought a planner to manage my time. It’s still waiting for an appointment.'],
+  ['pun','The clock and I had an argument. It said I needed a second opinion.'],
+  ['silly','I asked my plant for career advice. It told me to branch out.'],
+  ['dry','I made a to-do list for being spontaneous. It starts next Thursday.'],
+  ['pun','I named my favorite coffee mug Monday. It takes a lot to lift it.'],
+  ['silly','My vacuum joined a band. Its first single was called Something Stuck in the Hose.'],
+  ['dry','I took a break from multitasking. Now I’m tired of one thing at a time.'],
+  ['pun','The library clock has excellent timing. It always knows when to check out.'],
+  ['silly','My shopping cart made three left turns on its own. I think it was trying to lead.']
+ ],
+ older:[
+  ['dry','The weather app says partly cloudy. My umbrella says it’s not taking chances.'],
+  ['pun','Our garden won a prize for suspense. The plot thickened.'],
+  ['silly','I entered my teapot in a talent show. It did one whistle and left.'],
+  ['dry','I’m trying to learn bird calls. The birds are not returning mine.'],
+  ['pun','The book club started a band. Their first hit was Turn the Page.'],
+  ['silly','My cat helped me sort the mail. It filed every envelope under Sit On.'],
+  ['dry','I inherited a recipe that says add a little patience. The grocery store was out.'],
+  ['pun','I asked the baker for a joke. They said give it a minute to rise.'],
+  ['silly','The crossword asked for a five-letter word meaning organized. I wrote HELP!']
+ ],
+ imaging:[
+  ['dry','The X-ray room has a sign for everything. I’m waiting for one that says where I left the sign.'],
+  ['pun','The lead marker got promoted. It’s taking the lead now.'],
+  ['silly','The portable machine thinks it’s a tour guide. It keeps taking me to the elevators.'],
+  ['dry','Our department has a quiet room. Even the sign whispers.'],
+  ['pun','The image detector opened a gallery. It’s still looking for the right exposure.'],
+  ['silly','I put googly eyes on the equipment cart in my imagination. Now it supervises my parking.']
+ ]
+};
+const storyPatientAges={
+ child:[['Sam',7],['Ari',9],['Tess',11]],teen:[['Alex',13],['Jules',16],['Toni',17]],
+ adult:[['Jordan',24],['Riley',38],['Taylor',56]],older:[['Marion',67],['Val',75],['Lee',83]]
+};
+const storyMoods=[
+ {name:'playful',line:'A bad joke is still better than elevator music.',likes:'silly',good:'laughs and adds, “I’m keeping that one.”',flat:'grins. “You’re warming up.”'},
+ {name:'curious',line:'I’m doing okay. What should I expect?',likes:'pun',good:'smiles when the punch line clicks.',flat:'smiles politely. “Okay, what happens next?”'},
+ {name:'a little nervous',line:'I’m a little nervous. Something light might help.',likes:'dry',good:'chuckles and relaxes their shoulders a little.',flat:'gives a small smile, then looks to you for reassurance.'},
+ {name:'ready to get started',line:'I’m doing fine. I’d rather get started soon.',likes:'dry',good:'allows a quick laugh and says they’re ready.',flat:'nods. “Let’s keep moving, please.”'}
+];
+const storyPatientVisits=new WeakMap();
+function storyProfileForCase(order,n,condition,urgent){
+ if(order&&storyPatientVisits.has(order))return storyPatientVisits.get(order);
+ const count=Number.isSafeInteger(st.dialogueVisits)&&st.dialogueVisits>=0&&st.dialogueVisits<1e6?st.dialogueVisits:0;
+ st.dialogueVisits=count+1;storySave();
+ const groups=Object.keys(storyPatientAges),kind=groups[count%groups.length];
+ const [name,age]=storyPatientAges[kind][Math.floor(count/4)%3];
+ const mood=storyMoods[Math.floor(count/4+count%4)%storyMoods.length];
+ const calm=!urgent&&condition===0;
+ const pool=storyJokes[kind],familyRound=Math.floor(count/groups.length);
+ const styles=['silly','pun','dry'];
+ const jokes=styles.map((style,i)=>{
+   const options=pool.filter(j=>j[0]===style);
+   return options[(familyRound+i)%options.length];
+ });
+ // One extra room-related choice for older teens and adults, never a joke about the patient.
+ if(kind!=='child'&&age>=16)jokes.push(storyJokes.imaging[(count+n.length)%storyJokes.imaging.length]);
+ const profile={name,age,mood,calm,jokes,reaction:'',picked:-1};
+ if(order)storyPatientVisits.set(order,profile);
+ return profile;
+}
 let storyPending=null;
-function storyPatient(n,mode,where){storyPending={n,mode,where};let cases=['Routine patient who can cooperate','Painful injury; limited movement','Patient needs assisted positioning and has an IV'];let condition=mode==='challenge'||mode==='final'?2:Math.floor(Math.random()*3);storyPending.condition=condition;storyView(n,`<p>${esc(where)} · ${esc(cases[condition])}</p><p>Confirm identity and order, then coordinate appropriate assistance.</p>`+storyGrid([['Verify and assess','storyLaunch(true,false)',true],['Verify and request help','storyLaunch(true,true)'],['Skip checks','storyLaunch(false,false)']]),storyButton('Back',storySlot?'storyHome()':'superstar()'),where==='ER'?'scene-er.webp':n.startsWith('Portable')?'scene-inpatient.webp':'exam-room.webp',storySlot?'CLINICAL ROTATION':'TRAINING MODE')}
-function storyLaunch(verified,help){let {n,mode,where,condition}=storyPending,e=storyExams.find(x=>x.n===n);if(!e)return;storySession={n,mode,where,condition,assessment:['competency','practical','timed','final'].includes(mode),orderIndex:storyOrderIndex,help};slot='story-simulator-temporary';S=fresh(st?.name||'Superstar','Realistic','story-simulator');enrich();trainingData();bData();coreData();S.location=where==='ER'?'er':n.startsWith('Portable')?'icu':'main';if(st){S.profile={...S.profile,skin:st.profile.skin,hairColor:st.profile.hair,scrub:st.profile.shirt,hair:st.profile.style,beard:st.profile.beard,accessory:st.profile.accessory};}S.employed=mode==='tech';S.order={exam:e,port:n.startsWith('Portable'),room:where,roomX:64,patient:['Jordan Patient',condition?'I need help moving.':'I’m ready.','#544135','#d0a082'],side:['Chest','Portable chest','Abdomen','Portable abdomen','Pelvis','Skull'].includes(n)?'':'left',id:'SIM-001',trainer:trainers[0].n,ready:true,category:'normal',pain:condition>0,fallRisk:condition===2,transferDecision:help||condition!==2,transferSafe:help};active={view:0,seconds:115*e.views.length,position:'',marker:'',collimation:'',kv:65,ma:100,ms:40,aec:false,grid:false,verified,stage:'position',repeats:0,quality:[],event:false,expired:false,center:'',angle:0,sid:40,oid:0,markerPlace:'',protection:'',help:0,errors:[],comp:storySession.assessment,collab:help,equipment:'',orientation:''};$('cover').hidden=true;$('cover').classList.remove('story-cover');hud();draw();renderExam()}
+function storyPatient(n,mode,where){
+ const condition=mode==='challenge'||mode==='final'?2:Math.floor(Math.random()*3);
+ const order=st?.queue?.[storyOrderIndex];
+ const realStory=!!(st&&storySlot&&['clinical','tech'].includes(mode));
+ const urgent=!!(order?.urgent||/\b(?:ER|ICU|trauma|STAT)\b/i.test(where));
+ const profile=realStory?storyProfileForCase(order,n,condition,urgent):null;
+ // Keep the safety and condition for an already introduced case stable on re-entry.
+ if(profile&&profile.condition===undefined)profile.condition=condition;
+ storyPending={n,mode,where,condition:profile?.condition??condition,profile};
+ storyPatientScreen();
+}
+function storyPatientScreen(showJokes=false){
+ const {n,where,condition,profile}=storyPending;
+ const cases=['Routine patient who can cooperate','Painful injury; limited movement','Patient needs assisted positioning and has an IV'];
+ const title=profile?`${profile.name} · ${profile.age} years old`:'';
+ const patientLine=profile?(profile.calm?profile.mood.line:condition?'Please explain what will happen before we move.':'I’m ready when the team is.'):null;
+ const dialogue=`<p>${esc(where)} · ${esc(cases[condition])}</p>`+
+   (profile?`<div class="story-line"><div><b>${esc(title)}</b><p>${esc(patientLine)}</p></div></div>`:'')+
+   (profile?.reaction?`<div class="story-order" role="status"><div>${profile.picked>=0?`<small>You: “${esc(profile.jokes[profile.picked][1])}”</small>`:''}<p>${esc(profile.reaction)}</p></div></div>`:'');
+ const art=where==='ER'?'scene-er.webp':n.startsWith('Portable')?'scene-inpatient.webp':'exam-room.webp';
+ const sub=storySlot?'CLINICAL ROTATION':'TRAINING MODE';
+ if(showJokes&&profile?.calm&&!profile.reaction){
+   const options=profile.jokes.map((j,i)=>storyButton(j[1],`storyTellJoke(${i})`)).join('');
+   storyView('Pick a joke',dialogue+'<p>Pick something light, or skip the joke.</p><div class="story-grid">'+options+'</div>',
+     storyButton('Back','storyPatientScreen()'),art,sub);
+   return;
+ }
+ const talk=profile&&!profile.reaction?storyGrid([...(profile.calm?[['Tell a joke','storyPatientScreen(true)']]:[]),
+   ['Reassure the patient','storyReassurePatient()']]):'';
+ storyView(n,dialogue+talk+'<p>Confirm identity and order, then coordinate appropriate assistance.</p>'+
+   storyGrid([['Verify and assess','storyLaunch(true,false)',true],['Verify and request help','storyLaunch(true,true)'],['Skip checks','storyLaunch(false,false)']]),
+   storyButton('Back',storySlot?'storyHome()':'superstar()'),art,sub);
+}
+function storyTellJoke(i){
+ const profile=storyPending?.profile,joke=profile?.jokes[i];
+ if(!profile?.calm||!joke||profile.reaction)return;
+ profile.picked=i;
+ profile.reaction=profile.name+' '+(joke[0]===profile.mood.likes?profile.mood.good:profile.mood.flat);
+ storyPatientScreen();
+}
+function storyReassurePatient(){
+ const profile=storyPending?.profile;
+ if(!profile||profile.reaction)return;
+ profile.reaction=profile.name+(profile.calm?' nods. “Thanks for telling me what to expect.”':' says, “Thank you. Please let me know before we start.”');
+ storyPatientScreen();
+}
+function storyLaunch(verified,help){let {n,mode,where,condition}=storyPending,e=storyExams.find(x=>x.n===n);if(!e)return;storySession={n,mode,where,condition,assessment:['competency','practical','timed','final'].includes(mode),orderIndex:storyOrderIndex,help};slot='story-simulator-temporary';S=fresh(st?.name||'Superstar','Realistic','story-simulator');enrich();trainingData();bData();coreData();S.location=where==='ER'?'er':n.startsWith('Portable')?'icu':'main';if(st){S.profile={...S.profile,skin:st.profile.skin,hairColor:st.profile.hair,scrub:st.profile.shirt,hair:st.profile.style,beard:st.profile.beard,accessory:st.profile.accessory};}S.employed=mode==='tech';S.order={exam:e,port:n.startsWith('Portable'),room:where,roomX:64,patient:[storyPending.profile?.name||'Jordan Patient',condition?'I need help moving.':'I’m ready.','#544135','#d0a082'],side:['Chest','Portable chest','Abdomen','Portable abdomen','Pelvis','Skull'].includes(n)?'':'left',id:'SIM-001',trainer:trainers[0].n,ready:true,category:'normal',pain:condition>0,fallRisk:condition===2,transferDecision:help||condition!==2,transferSafe:help};active={view:0,seconds:115*e.views.length,position:'',marker:'',collimation:'',kv:65,ma:100,ms:40,aec:false,grid:false,verified,stage:'position',repeats:0,quality:[],event:false,expired:false,center:'',angle:0,sid:40,oid:0,markerPlace:'',protection:'',help:0,errors:[],comp:storySession.assessment,collab:help,equipment:'',orientation:''};$('cover').hidden=true;$('cover').classList.remove('story-cover');hud();draw();renderExam()}
 // Avoid writing the disposable simulator into the existing career slots.
 const storySaveBase=save;save=function(){if(storySession)return;return storySaveBase()};
 const storyRulesBase=rules;rules=function(){let r=storyRulesBase();if(!storySession)return r;let e=S.order.exam,v=e.views[active.view];if(e.n==='Skull'){r.center='Skull midpoint';r.sid=40;r.angle=0;r.kv=75}if(e.n==='Judet pelvis'){r.center='Hip joint';r.sid=40;r.angle=0;r.kv=80}return r};

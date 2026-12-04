@@ -34,3 +34,5 @@
 .bedside-task button{min-height:43px;white-space:normal;flex:1 1 115px}
 .bedside-task button[aria-pressed=true]{background:#38665d}
 .bedside-review-message{border-left:3px solid #e2ba6e;padding:.4rem .55rem;color:#ffe2ac}
+#student-trainer .trainer-top{position:sticky;z-index:2;top:-1rem;display:flex;gap:.65rem;align-items:center;margin:-1rem -1rem 0;padding:.6rem 1rem;background:#132b38}
+#student-trainer .trainer-top h2{font-size:clamp(1rem,4vw,1.35rem)}

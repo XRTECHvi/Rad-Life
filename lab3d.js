@@ -123,12 +123,45 @@ function recordAttempt(r){let key=r.exam,old=progress[key]||{};let type=sessionM
 function countdown(){return Math.max(0,Math.ceil((deadline-Date.now())/1000))}
 function timerLabel(){let b=$('session-clock');if(!b)return;b.textContent=sessionMode==='Simulation'?(sessionOpen?`${Math.floor(countdown()/60)}:${String(countdown()%60).padStart(2,'0')}`:sessionDone?'Finished':'3:00 ready'):'Untimed';}
 function modeMenu(){if(sessionOpen){if(!confirm('End the current simulation? It will be recorded as a failed attempt.'))return;timeoutAttempt('Simulation ended before acquisition.');$('result').classList.remove('open')}sessionMode=null;sessionExam=null;sessionDone=false;tab='Exam';render()}
-function beginExam(n){if(sessionOpen)return;sessionDone=false;sessionExam=n;setExam(n);labEffect('door');if(sessionMode==='Simulation'){deadline=Date.now()+180000;sessionOpen=true;}timerLabel();render()}
+const projectionFamily=Object.fromEntries([
+  ['Chest PA','Chest lateral'],['Skull PA','Skull Waters','Skull lateral'],
+  groups.Abdomen,['Hand PA','Hand oblique','Hand lateral'],['Wrist PA','Wrist oblique','Wrist lateral']
+].flatMap((views,i)=>views.map(v=>[v,i])));
+let labReturnToTrainer=null, labAuxPanel=false;
+let carriedProjectionSetup=false;
+function canCarryPracticeProjection(n){
+  return sessionMode==='Practice'&&sessionExam!==n&&projectionFamily[n]!==undefined&&projectionFamily[n]===projectionFamily[sessionExam];
+}
+function chooseProjection(n){
+  labReturnToTrainer=null;
+  beginExam(n,{carrySetup:canCarryPracticeProjection(n)});
+}
+function beginExam(n,{carrySetup=false}={}){if(sessionOpen||!protocols[n])return;sessionDone=false;lastReport=null;deadline=0;sessionExam=n;setExam(n,{carrySetup});labEffect('door');if(sessionMode==='Simulation'){deadline=Date.now()+180000;sessionOpen=true;}timerLabel();render()}
 function timeoutAttempt(reason='Three-minute simulation expired before acquisition.'){if(!sessionOpen)return;sessionOpen=false;sessionDone=true;lastReport={exam:sessionExam,grade:0,passed:false,notes:[reason],date:new Date().toISOString().slice(0,10),seconds:180};recordAttempt(lastReport);R.fillStyle='#101d25';R.fillRect(0,0,F.width,F.height);$('filmTitle').textContent=sessionExam+' · no acquisition';$('report').innerHTML='<h3 style="color:#ffb1a0">FAIL · No acquisition</h3><p>'+reason+'</p><p>Return to Practice to train and retry.</p>';$('save').textContent='Save record';$('save').disabled=false;$('result').classList.add('open');timerLabel();render()}
 setInterval(()=>{if(sessionOpen&&Date.now()>=deadline)timeoutAttempt();timerLabel()},200);
 function statusList(){let rows=Object.values(groups).flat().map(n=>{let v=progress[n]?.simulation,pr=progress[n]?.practice;return `<p><b>${n}</b> · ${v?v.passed?'PASS':'FAIL — train & retry':'NEEDS PASS'}${v?' ('+v.grade+'%)':''}${pr?' · Practice '+(pr.passed?'pass':'fail'):''} <button data-review="${n}">Train</button></p>`});return `<h3>Simulation checklist</h3><p>${Object.values(groups).flat().filter(n=>progress[n]?.simulation?.passed).length} of ${Object.values(groups).flat().length} passed</p>${rows.join('')}`}
 function helpText(){let p=protocols[s.exam];if(mobileExam())return 'In this fictional case, check the order and identity, coordinate around the IV line, and confirm the area is clear. Use the bedside detector and review the synthetic image before accepting it.';return `Practice target: ${s.exam}. ${p.posture==='Tabletop'?'Seat the patient at the table or stand at the tabletop':p.posture}. Orientation: ${p.ori}; arms: ${p.arms}. ${p.headPitch?'Extend head in the game to '+p.headPitch+'°. ':''}SID ${p.sid} in; field ${p.fw} × ${p.fh} cm; neutral tube. Verify identity, align receptor, add marker and avoid motion. Technique values are illustrative game targets, not a clinical chart.`}
-function setExam(n){let {sound,mode,cam,pitch}=s;s={...defaults(),...protocols[n],exam:n,sound,mode,cam,pitch};if(n.includes('Hand'))s.detZ=-.07;if(n.includes('Hand')||n.includes('Wrist')){s.marker='R';s.cam=50;s.pitch=40}if(sessionMode){s.ori=protocols[n].ori==='AP'?'PA':'AP';s.arms=handExam()?(sessionMode==='Practice'?'Table hand':'At sides'):'Hands on hips';s.angle=10;s.sid=48;s.headPitch=0;s.marker='None';if(handExam())s.posture='Seated';}if(mobileExam()){s.condition='Limited mobility';s.cam=64;s.pitch=24;}tab=mobileExam()?'Exam':'Position';render();redraw()}
+function setExam(n,{carrySetup=false}={}){
+  carriedProjectionSetup=carrySetup;
+  if(carrySetup){
+    // Same patient and equipment: only the target changes. All live controls stay in place.
+    s.exam=n;
+  }else{
+    const {sound,mode}=s;
+    s={...defaults(),...protocols[n],exam:n,sound,mode};
+    if(n.includes('Hand'))s.detZ=-.07;
+    if(n.includes('Hand')||n.includes('Wrist')){s.marker='R';s.cam=50;s.pitch=40}
+    if(sessionMode){
+      s.ori=protocols[n].ori==='AP'?'PA':'AP';
+      s.arms=handExam()?(sessionMode==='Practice'?'Table hand':'At sides'):'Hands on hips';
+      s.angle=10;s.sid=48;s.headPitch=0;s.marker='None';
+      if(handExam())s.posture='Seated';
+    }
+    if(mobileExam()){s.condition='Limited mobility';s.cam=64;s.pitch=24;}
+  }
+  tab=mobileExam()?'Exam':'Position';
+  render();redraw()
+}
 const bedsideChecks=[
   ['mobileOrder','Match order to patient'],
   ['mobileLine','Coordinate around the IV line'],
@@ -140,14 +173,14 @@ function bedsideControls(){
     +bedsideChecks.map(([key,label])=>`<button data-bedside-check="${key}" aria-pressed="${s[key]}">${label}${s[key]?' ✓':''}</button>`).join('')
     +'<p class="info">Confirm identity and complete the game checks before acquiring. Then review the image.</p></section>';
 }
-function render(){ $('tabs').innerHTML=tabs.map(t=>`<button data-tab="${t}" class="${tab===t?'active':''}">${t}</button>`).join('');let h='';$('expose').disabled=!sessionMode||!sessionExam||sessionMode==='Simulation'&&!sessionOpen;$('reset').disabled=!sessionMode;if(!sessionMode){$('panel').innerHTML='<h2>Superstar 3D</h2><p>Choose your training mode.</p><div class="options"><button id="practice-mode">Practice mode</button><button id="simulation-mode">Simulation · 3 minutes</button></div><p class="info">Practice: choose a projection, request help and review results. Simulation: pass each projection without hints.</p><button id="progress">Exam checklist</button>';timerLabel();return}if(tab==='Exam')h=(mobileExam()&&sessionExam?bedsideControls():'')+lab(sessionMode+' · '+(sessionOpen?'Attempt in progress':'Choose section'))+(!sessionOpen?`<div id="quick-exam-menu"><div class="options">${Object.keys(groups).map(k=>`<button data-group="${k}" class="${selectedGroup===k?'active':''}">${k}</button>`).join('')}</div>`+lab(selectedGroup==='Extremities'?'Hand / wrist projections':selectedGroup+' projections')+`<div class="options">${groups[selectedGroup].map(n=>`<button data-start="${n}">${n.replace(selectedGroup==='Extremities'?'__':selectedGroup+' ','')==='Waters'?'Waters view':n}</button>`).join('')}</div></div>`:`<p>${sessionExam} · no hints during simulation.</p>`)+`<p><button id="mode-menu">Change mode</button> <button id="progress" ${sessionOpen?'disabled':''}>Exam checklist</button></p>`+(sessionMode==='Practice'?'<button id="help">Ask trainer for help</button>':'')+lab('Patient scenario')+opts('condition',['Routine','Limited mobility','Painful wrist','Shoulder injury'])+lab('Patient identity')+`<button data-key="identified" data-val="true" class="${s.identified?'active':''}">${s.identified?'Identity verified':'Verify identity'}</button><p class="info">Fictional training lab. Select a projection, verify identity, configure the setup, and acquire.</p><button id="records">Practice records</button><div class="label">Image engine</div><div class="options"><button id="engine-ray" class="${projectionEngine==='Ray path'?'active':''}">Ray path</button><button id="engine-legacy" class="${projectionEngine==='Legacy'?'active':''}">Legacy</button></div><p class="info">Ray path is the new experimental engine. Legacy remains available for comparison.</p>`;
+function render(){ labAuxPanel=false; $('tabs').innerHTML=tabs.map(t=>`<button data-tab="${t}" class="${tab===t?'active':''}">${t}</button>`).join('');let h='';$('expose').disabled=!sessionMode||!sessionExam||sessionMode==='Simulation'&&!sessionOpen;$('reset').disabled=!sessionMode;if(!sessionMode){$('panel').innerHTML='<h2>Superstar 3D</h2><p>Choose your training mode.</p><div class="options"><button id="practice-mode">Practice mode</button><button id="simulation-mode">Simulation · 3 minutes</button></div><p class="info">Practice: choose a projection, request help and review results. Simulation: pass each projection without hints.</p><button id="progress">Exam checklist</button>';timerLabel();return}if(tab==='Exam')h=(mobileExam()&&sessionExam?bedsideControls():'')+lab(sessionMode+' · '+(sessionOpen?'Attempt in progress':'Choose section'))+(!sessionOpen?`<div id="quick-exam-menu"><div class="options">${Object.keys(groups).map(k=>`<button data-group="${k}" class="${selectedGroup===k?'active':''}">${k}</button>`).join('')}</div>`+lab(selectedGroup==='Extremities'?'Hand / wrist projections':selectedGroup+' projections')+`<div class="options">${groups[selectedGroup].map(n=>`<button data-start="${n}">${n.replace(selectedGroup==='Extremities'?'__':selectedGroup+' ','')==='Waters'?'Waters view':n}</button>`).join('')}</div></div>`:`<p>${sessionExam} · no hints during simulation.</p>`)+`<p><button id="mode-menu">Change mode</button> <button id="progress" ${sessionOpen?'disabled':''}>Exam checklist</button></p>`+(sessionMode==='Practice'?'<button id="help">Ask trainer for help</button>':'')+lab('Patient scenario')+opts('condition',['Routine','Limited mobility','Painful wrist','Shoulder injury'])+lab('Patient identity')+`<button data-key="identified" data-val="true" class="${s.identified?'active':''}">${s.identified?'Identity verified':'Verify identity'}</button><p class="info">Fictional training lab. Select a projection, verify identity, configure the setup, and acquire.</p><button id="records">Practice records</button><div class="label">Image engine</div><div class="options"><button id="engine-ray" class="${projectionEngine==='Ray path'?'active':''}">Ray path</button><button id="engine-legacy" class="${projectionEngine==='Legacy'?'active':''}">Legacy</button></div><p class="info">Ray path is the new experimental engine. Legacy remains available for comparison.</p>`;
 else if(tab==='Position')h=lab('Posture')+opts('posture',['Upright','Seated','Tabletop','Supine','Prone'])+lab('Patient orientation')+opts('ori',['PA','AP','Left lateral','Right lateral','RAO','LAO','RPO','LPO'])+lab('Arms')+opts('arms',['Around Bucky','Hands on hips','Above head','At sides','Table hand'])+sl('rot','Body rotation',-45,45)+sl('head','Head rotation',-75,75)+sl('headPitch','Head flexion / extension',-45,45)+sl('shoulder','Shoulder angle',-45,45)+sl('elbow','Elbow flexion',-90,90)+sl('wrist','Wrist flexion',-60,60)+sl('hand','Hand rotation',-90,90)+sl('knee','Knee flexion',-75,75)+sl('foot','Foot rotation',-60,60)+sl('habitus','Body habitus',.85,1.25,.05,'×');
 else if(tab==='Geometry')h=lab('Standard SID presets (inches)')+opts('sid',[40,44,48,72])+sl('sid','SID',36,80,1,' in')+lab('Cranial (+) / caudal (−)')+opts('angle',[-30,-15,0,15,30])+sl('angle','Tube angle',-45,45)+sl('lateral','Lateral tube angle',-35,35)+sl('dx','Tube horizontal X',-.5,.5,.01,' m')+sl('dy','Tube vertical Y',-.5,.5,.01,' m')+sl('dz','Tube longitudinal Z',-.5,.5,.01,' m')+`<button id="recenter">Reset tube offsets</button><p class="info">Manual offsets change the actual source-to-detector distance.</p>`;
 else if(tab==='Detector')h=sl('detX','Detector left / right',-.35,.35,.01,' m')+sl('detY','Detector height',-.35,.35,.01,' m')+sl('detZ','Detector longitudinal',-.35,.35,.01,' m')+sl('detRot','Detector rotation',-45,45)+sl('fw','Collimation width',5,43,1,' cm')+sl('fh','Collimation height',5,43,1,' cm')+lab('Marker')+opts('marker',['L','R','None'])+lab('Shield placement')+opts('shield',['None','Thyroid','Abdomen','Pelvis'])+`<p class="info">Routine patient contact shielding is not required here. If used, avoid obscuring anatomy and follow local policy.</p>`;
-else if(tab==='Technique')h=sl('kv','Tube potential',40,150,1,' kVp')+sl('mas','Exposure',.5,30,.5,' mAs')+sl('motion','Simulated motion',0,8,1,' px')+`<p class="info">Illustrative game factors only, not a clinical technique chart.</p>`;
+else if(tab==='Technique')h=sl('kv','Tube potential',40,150,1,' kVp')+sl('mas','Exposure',.5,30,.5,' mAs')+sl('motion','Simulated motion',0,8,1,' px')+`<p class="info">Your full setup carries between views of the same exam. Adjust it for the new projection. Game values only.</p>`;
 else {let g=geometry(),actual=len(sub(g.D,g.src))/.0254;let list=[['Identity',s.identified?'Verified':'Not verified','Exam'],['Position',s.posture,'Position'],['Orientation',s.ori+' / '+s.rot+'°','Position'],['Arms',s.arms,'Position'],['Head / hand',s.head+'° / '+s.hand+'°','Position'],['Tube angle',s.angle+'° / '+s.lateral+'°','Geometry'],['SID',actual.toFixed(1)+' in actual','Geometry'],['Detector',`${s.detX}, ${s.detY}, ${s.detZ} m`,'Detector'],['Collimation',s.fw+' × '+s.fh+' cm','Detector'],['Marker',s.marker,'Detector'],['Shield',s.shield,'Detector'],['Technique',s.kv+' kVp / '+s.mas+' mAs','Technique']];h='<div class="check">'+list.map(a=>`<button data-tab="${a[2]}">${a[0]}<b>${a[1]}</b></button>`).join('')+'</div><p class="info">Current settings, not correct answers.</p>'}
-$('panel').innerHTML=h+(sessionMode==='Practice'&&tab!=='Exam'?'<p><button id="help">Ask trainer for help</button></p>':'');$('sound').textContent=s.sound?'Sound on':'Sound off';timerLabel()}
-$('tabs').onclick=$('panel').onclick=e=>{let b=e.target.closest('button');if(!b)return;const bedsideKey=b.dataset.bedsideCheck;if(bedsideChecks.some(([key])=>key===bedsideKey)){s[bedsideKey]=!s[bedsideKey];render();return}if(b.id==='practice-mode'||b.id==='simulation-mode'){sessionMode=b.id==='practice-mode'?'Practice':'Simulation';s.mode=sessionMode;tab='Exam';render();return}if(b.id==='mode-menu'){modeMenu();return}if(b.dataset.group){selectedGroup=b.dataset.group;render();return}if(b.dataset.start){beginExam(b.dataset.start);return}if(b.id==='help'&&sessionMode==='Practice'){$('panel').insertAdjacentHTML('beforeend','<p class="trainer">'+helpText()+'</p>');$('panel').lastElementChild.scrollIntoView({block:'nearest'});return}if(b.id==='progress'&&!sessionOpen){$('panel').innerHTML=statusList()+'<button id="progress-back">Back</button>';return}if(b.id==='progress-back'){render();return}if(b.dataset.review&&!sessionOpen){sessionMode='Practice';s.mode='Practice';beginExam(b.dataset.review);return}if(b.dataset.tab){tab=b.dataset.tab;render();redraw();return}if(b.dataset.key){let k=b.dataset.key,v=b.dataset.val;if(k==='exam'){setExam(v);return}s[k]=typeof s[k]==='number'?Number(v):k==='identified'?true:v;if(k==='sid'){let g=geometry();let nominal=add(nominalDetector(),V(0,0,g.isTable&&g.hand&&s.exam.startsWith('Hand')?-.07:0));[s.dx,s.dy,s.dz]=sub(g.D,nominal)}render();redraw();tone('click');return}if(b.id==='engine-ray'||b.id==='engine-legacy'){projectionEngine=b.id==='engine-ray'?'Ray path':'Legacy';render();return}if(b.id==='recenter'){s.dx=s.dy=s.dz=0;render();redraw()}if(b.id==='records'){let a=JSON.parse(localStorage.getItem('rad3d.records')||'[]');$('filmTitle').textContent='Practice records';R.fillStyle='#101d25';R.fillRect(0,0,F.width,F.height);$('report').innerHTML=`<h3>${a.length} saved exams</h3>`+a.slice(-12).reverse().map(r=>`<p>${r.exam} · ${r.grade}% · ${r.date}</p>`).join('');lastReport=null;$('save').disabled=true;$('result').classList.add('open')}};
+$('panel').innerHTML=(carriedProjectionSetup&&sessionExam?'<p class="info" role="status">Your previous setup is unchanged. Adjust what this projection needs before exposing.</p>':'')+h+(sessionMode==='Practice'&&tab!=='Exam'?'<p><button id="help">Ask trainer for help</button></p>':'');$('sound').textContent=s.sound?'Sound on':'Sound off';timerLabel()}
+$('tabs').onclick=$('panel').onclick=e=>{let b=e.target.closest('button');if(!b)return;const bedsideKey=b.dataset.bedsideCheck;if(bedsideChecks.some(([key])=>key===bedsideKey)){s[bedsideKey]=!s[bedsideKey];render();return}if(b.id==='practice-mode'||b.id==='simulation-mode'){sessionMode=b.id==='practice-mode'?'Practice':'Simulation';s.mode=sessionMode;tab='Exam';render();return}if(b.id==='mode-menu'){modeMenu();return}if(b.dataset.group){selectedGroup=b.dataset.group;render();return}if(b.dataset.start){chooseProjection(b.dataset.start);return}if(b.id==='help'&&sessionMode==='Practice'){$('panel').insertAdjacentHTML('beforeend','<p class="trainer">'+helpText()+'</p>');$('panel').lastElementChild.scrollIntoView({block:'nearest'});return}if(b.id==='progress'&&!sessionOpen){labAuxPanel=true;$('panel').innerHTML=statusList()+'<button id="progress-back">Back</button>';return}if(b.id==='progress-back'){render();return}if(b.dataset.review&&!sessionOpen){sessionMode='Practice';s.mode='Practice';beginExam(b.dataset.review);return}if(b.dataset.tab){tab=b.dataset.tab;render();redraw();return}if(b.dataset.key){let k=b.dataset.key,v=b.dataset.val;if(k==='exam'){setExam(v);return}s[k]=typeof s[k]==='number'?Number(v):k==='identified'?true:v;if(k==='sid'){let g=geometry();let nominal=add(nominalDetector(),V(0,0,g.isTable&&g.hand&&s.exam.startsWith('Hand')?-.07:0));[s.dx,s.dy,s.dz]=sub(g.D,nominal)}render();redraw();tone('click');return}if(b.id==='engine-ray'||b.id==='engine-legacy'){projectionEngine=b.id==='engine-ray'?'Ray path':'Legacy';render();return}if(b.id==='recenter'){s.dx=s.dy=s.dz=0;render();redraw()}if(b.id==='records'){let a=JSON.parse(localStorage.getItem('rad3d.records')||'[]');$('filmTitle').textContent='Practice records';R.fillStyle='#101d25';R.fillRect(0,0,F.width,F.height);$('report').innerHTML=`<h3>${a.length} saved exams</h3>`+a.slice(-12).reverse().map(r=>`<p>${r.exam} · ${r.grade}% · ${r.date}</p>`).join('');lastReport=null;$('save').disabled=true;$('result').classList.add('open')}};
 $('panel').oninput=e=>{let k=e.target.dataset.range;if(!k)return;s[k]=Number(e.target.value);$('val-'+k).textContent=s[k]+e.target.dataset.unit;redraw()};
 function tone(kind){if(!s.sound)return;labEffect(kind==='expose'?'exposure':'click');try{audio??=new(window.AudioContext||window.webkitAudioContext)();audio.resume();let t=audio.currentTime;for(let [freq,dt,dur,amp] of kind==='expose'?[[120,0,.26,.055],[540,.22,.12,.045],[740,.37,.14,.035]]:[[580,0,.055,.025]]){let o=audio.createOscillator(),g=audio.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.0001,t+dt);g.gain.linearRampToValueAtTime(Math.max(.0001,amp*labVolume/100),t+dt+.013);g.gain.exponentialRampToValueAtTime(.0001,t+dt+dur);o.connect(g);g.connect(audio.destination);o.start(t+dt);o.stop(t+dt+dur+.01)}}catch{}}
 let ambienceOn=localStorage.getItem('rad3d.ambience')!=='off',labVolume=Number(localStorage.getItem('rad3d.volume')??65),audioReady=false;
@@ -202,12 +235,14 @@ check(s.shield==='None','Review shield placement and possible obstruction.',5);c
 return {exam:s.exam,grade:Math.max(0,grade),passed:notes.length===0,notes,date:new Date().toISOString().slice(0,10),seconds:sessionMode==='Simulation'?180-countdown():null}}
 function finishExposure(g,imageEngine,reviewMessage=''){
   for(const id of ['close','repeat','save'])$(id).hidden=false;
+  $('leave-review').hidden=true;
   recordAttempt(lastReport);render();timerLabel();labEffect(lastReport.passed?'pass':'fail');$('filmTitle').textContent=s.exam+' · synthetic image';$('report').innerHTML=`<h3 style="color:${lastReport.passed?'#9fe2bd':'#ffb1a0'}">${lastReport.passed?'PASS':'FAIL'} · ${lastReport.grade}%</h3><p>SID setting ${s.sid} in · actual ${(len(sub(g.D,g.src))/.0254).toFixed(1)} in<br>${s.kv} kVp · ${s.mas} mAs · ${s.angle}° tube<br>Image engine: ${imageEngine}</p>`+(lastReport.notes.length?'<ul>'+lastReport.notes.map(n=>`<li>${n}</li>`).join('')+'</ul>':'<p>Matches the simplified training setup.</p>')+'<p class="small">Synthetic projected anatomy from procedural geometry; not clinically validated. No patient data used. Not for diagnosis.</p>';$('save').textContent='Save record';$('save').disabled=false;$('result').classList.add('open')
   if(reviewMessage){const p=document.createElement('p');p.className='bedside-review-message';p.textContent=reviewMessage;$('report').append(p)}
 }
 function bedsideReview(g,imageEngine){
   $('filmTitle').textContent='Bedside mobile chest · Image review';
   for(const id of ['close','repeat','save'])$(id).hidden=true;
+  $('leave-review').hidden=false;
   const body=$('report');
   body.innerHTML='<h3>Would you accept or repeat?</h3><p>Inspect coverage, alignment and sharpness on the synthetic image before deciding.</p>';
   const options=document.createElement('div');options.className='bedside-task';
@@ -227,3 +262,51 @@ function bedsideReview(g,imageEngine){
   body.append(options);$('result').classList.add('open');
 }
 $('expose').onclick=()=>{if(!sessionMode||!sessionExam||sessionMode==='Simulation'&&!sessionOpen){tab='Exam';render();return}if(sessionOpen&&Date.now()>=deadline){timeoutAttempt();return}if(!s.identified){tab='Exam';render();$('panel').insertAdjacentHTML('afterbegin','<p style="color:#ffb5a2">Verify identity before acquisition.</p>');return}if(mobileExam()&&!bedsideReady()){tab='Exam';render();$('panel').insertAdjacentHTML('afterbegin','<p role="alert" class="bedside-review-message">Safety stop: finish the bedside checks before acquisition.</p>');return}tone('expose');let g=scene();const imageEngine=radiograph(g);lastReport=assess(g);if(sessionMode==='Simulation'){sessionOpen=false;sessionDone=true;}if(mobileExam())bedsideReview(g,imageEngine);else finishExposure(g,imageEngine);};$('close').onclick=()=>{$('result').classList.remove('open');if(sessionDone){tab='Exam';render()}};$('repeat').onclick=()=>{$('result').classList.remove('open');if(sessionDone){tab='Exam';render()}};$('save').onclick=()=>{if(!lastReport)return;let a=JSON.parse(localStorage.getItem('rad3d.records')||'[]');a.push(lastReport);localStorage.setItem('rad3d.records',JSON.stringify(a.slice(-200)));$('save').disabled=true;$('save').textContent='Saved';setTimeout(()=>$('save').textContent='Save record',800)};window.addEventListener('resize',redraw);new ResizeObserver(redraw).observe(C.parentElement);render();redraw();
+
+
+function closeLabCase(){
+  const returnToTrainer=labReturnToTrainer, mode=sessionMode;
+  modeMenu();
+  if(sessionMode)return false; // The player chose to stay in an active exam or series.
+  labReturnToTrainer=null;
+  if(returnToTrainer)returnToTrainer();
+  else{sessionMode=mode;render();redraw();}
+  return true;
+}
+function leaveImageReview(goHome=false){
+  if(!confirm('Leave without completing image review? This image will not pass.'))return;
+  if(sessionMode==='Simulation'&&lastReport){
+    lastReport={...lastReport,passed:false,grade:0,notes:['Image review was not completed.']};
+    recordAttempt(lastReport);
+  }
+  for(const id of ['close','repeat','save'])$(id).hidden=false;
+  $('leave-review').hidden=true;
+  $('result').classList.remove('open');
+  if(goHome)location.assign('index.html');else closeLabCase();
+}
+function labBack(){
+  const trainer=$('student-trainer');
+  if(trainer?.open){trainer.close();return}
+  if($('result').classList.contains('open')){
+    if(!$('leave-review').hidden)leaveImageReview();else $('close').click();
+    return;
+  }
+  if(labAuxPanel){render();return}
+  if(sessionExam){closeLabCase();return}
+  if(sessionMode){modeMenu();return}
+  location.assign('index.html');
+}
+$('leave-review').onclick=()=>leaveImageReview();
+$('lab-back').onclick=labBack;
+$('lab-home').onclick=e=>{
+  if(e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+  if($('result').classList.contains('open')&&!$('leave-review').hidden){e.preventDefault();leaveImageReview(true);return}
+  if(!sessionMode)return;
+  e.preventDefault();
+  modeMenu();
+  if(!sessionMode)location.assign('index.html');
+};
+document.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.repeat||e.defaultPrevented||$('student-trainer')?.open)return;
+  e.preventDefault();labBack();
+});

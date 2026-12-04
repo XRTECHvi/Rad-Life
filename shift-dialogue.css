@@ -1,0 +1,82 @@
+/* Full-window conversations, not a cosmetic change to the tiny map sidebar. */
+.rad-shift-frame {
+  position:relative; min-height:0; overflow:hidden;
+  background:#345361 center 53% / cover no-repeat; isolation:isolate;
+  display:flex; align-items:flex-end; justify-content:center;
+}
+.rad-shift-frame::after {
+  content:"";position:absolute;inset:45% 0 0;z-index:0;pointer-events:none;
+  background:linear-gradient(transparent,#10212bd9);
+}
+.rad-shift-frame .rad-shift-portrait {
+  position:relative; z-index:1; object-fit:contain; object-position:bottom center;
+  image-rendering:pixelated; width:100%;height:100%;min-height:0;max-width:100%;
+}
+.rad-shift-speaker {
+  position:absolute;z-index:2;left:11px;bottom:9px;max-width:calc(100% - 22px);
+  padding:4px 9px; border:1px solid #78a2a5;border-radius:6px;
+  color:#f4e5bc;background:#142c38e8;font-size:13px;font-weight:700;
+}
+.overlay.rad-shift-full {
+  position:fixed;inset:0;z-index:75;margin:0;border:0;border-radius:0;box-sizing:border-box;
+  padding:max(9px,env(safe-area-inset-top)) max(9px,env(safe-area-inset-right))
+    max(9px,env(safe-area-inset-bottom)) max(9px,env(safe-area-inset-left));
+  display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+  background:#172f3b;color:#e8f4ee;
+}
+.overlay.rad-shift-full[hidden] {display:none}
+.overlay.rad-shift-full > .row {margin:0;align-self:stretch;min-width:0}
+.overlay.rad-shift-full > .row h2 {font-size:clamp(17px,4vw,27px)}
+.overlay.rad-shift-full > .body {
+  min-height:0;min-width:0;padding:0;display:grid;
+  grid-template-rows:minmax(135px,46%) minmax(0,1fr);gap:8px;overflow:hidden;
+}
+.overlay.rad-shift-full .rad-shift-frame {border-radius:10px;border:1px solid #77999b}
+.overlay.rad-shift-full .rad-shift-transcript {
+  min-width:0;min-height:0;padding:0 1px 2px 0;overflow:auto;
+  display:flex;flex-direction:column;gap:8px;align-items:stretch;
+}
+.overlay.rad-shift-full .rad-shift-transcript .speech {
+  margin:0;padding:12px;min-width:0;line-height:1.45;font-size:clamp(15px,3.9vw,20px);
+}
+.overlay.rad-shift-full .rad-shift-transcript .choices {
+  display:grid;gap:6px;grid-template-columns:1fr;margin:0;align-content:start;
+}
+.overlay.rad-shift-full .rad-shift-transcript .choices button {min-height:42px;white-space:normal}
+.overlay.rad-shift-full .rad-shift-transcript .speech small {font-size:13px}
+#cover:has(.rad-shift-story) {
+  padding:max(7px,env(safe-area-inset-top)) max(7px,env(safe-area-inset-right))
+    max(7px,env(safe-area-inset-bottom)) max(7px,env(safe-area-inset-left));
+}
+.story-shell.rad-shift-story {
+  height:100%;width:100%;max-height:none;max-width:none;
+  grid-template-rows:auto minmax(125px,43%) minmax(0,1fr) auto;
+}
+.story-shell.rad-shift-story .story-art {position:relative;min-height:0}
+.story-shell.rad-shift-story .story-art > .rad-shift-frame {
+  position:absolute;inset:0;padding:0;z-index:0;
+}
+.story-shell.rad-shift-story .story-art > .rad-shift-frame .rad-shift-speaker {display:none}
+.story-shell.rad-shift-story .story-art > .rad-shift-art-label {
+  position:relative;z-index:1;width:100%;box-sizing:border-box;
+  max-width:min(100%,40rem);padding:9px;text-shadow:0 2px 4px #102127;background:#132c37b3;
+}
+.story-shell.rad-shift-story .story-content {font-size:clamp(15px,3.9vw,20px)}
+.story-shell.rad-shift-story .story-content p {line-height:1.42}
+.story-shell.rad-shift-story .story-grid button {min-height:42px}
+.story-shell.rad-shift-story .rad-shift-duplicate {display:block}
+.story-shell.rad-shift-story .rad-shift-duplicate img {display:none}
+.rad-shift-role {color:#f3d48c;font-weight:700}
+.rad-shift-encounter-entry {min-height:42px;margin-top:6px;white-space:normal}
+@media(orientation:landscape) {
+  .overlay.rad-shift-full > .body {grid-template-rows:minmax(0,1fr);grid-template-columns:minmax(0,44%) minmax(0,1fr)}
+  .story-shell.rad-shift-story {
+    grid-template-columns:minmax(0,47%) minmax(0,1fr);
+    grid-template-rows:auto minmax(0,1fr) auto;
+  }
+  .story-shell.rad-shift-story > header{grid-column:1/-1}
+  .story-shell.rad-shift-story > .story-art{grid-row:2/4;grid-column:1}
+  .story-shell.rad-shift-story > .story-content{grid-column:2;grid-row:2}
+  .story-shell.rad-shift-story > footer{grid-column:2;grid-row:3}
+}
+.rad-shift-callback{border-left:3px solid #9ecabc;background:#1f3a42;color:#e3f5ed;padding:.5rem .65rem;margin:.35rem 0;font-size:.85rem;line-height:1.35}

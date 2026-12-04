@@ -92,7 +92,7 @@
           card.append(button((sessionMode==='Simulation'?'Simulate':'Practice')+' full '+item.name.toLowerCase(),()=>startSeries(item,sessionMode)));
         }
         const choices=make('div',null,{className:'lab-areas'});
-        for(const name of drill) choices.append(button(name,()=>begin(name,sessionMode)));
+        for(const name of drill) choices.append(button(name,()=>chooseProjection(name)));
         card.append(choices);
         result.append(card);
       }
@@ -121,24 +121,25 @@
     drawArea();
     return directory;
   }
-  function begin(exam, mode){
+  function begin(exam, mode, continuing=mode==='Practice'&&canCarryPracticeProjection(exam)){
     if(sessionOpen)return;
     selectedGroup=Object.keys(groups).find(g=>groups[g].includes(exam))||selectedGroup;
     sessionMode=mode;
     d.close();
-    beginExam(exam);
+    labReturnToTrainer=open;
+    beginExam(exam,{carrySetup:continuing});
   }
   function startSeries(item, mode){
     const views=available(item);
     if(!seriesNames.has(item.name)||views.length<2||sessionOpen)return;
     series={name:item.name,views,index:0,mode,results:[]};
-    begin(views[0],mode);
+    begin(views[0],mode,false);
   }
   function continueSeries(current){
     if(series!==current||series.index+1>=series.views.length)return;
     $('result').classList.remove('open');
     series.index++;
-    begin(series.views[series.index],series.mode);
+    begin(series.views[series.index],series.mode,true);
   }
   function reportSeries(result,current){
     if(series!==current||current.views[current.index]!==result.exam||!$('result').classList.contains('open'))return;
@@ -235,7 +236,11 @@
   edition.onchange=()=>{try{localStorage.setItem('rad3d.trainer.edition',edition.value)}catch{}draw()};
   group.onchange=coverage.onchange=searchable.oninput=draw;
   footer.append(exportLink,button('Export practice results',backup),button('Back to lab',()=>d.close()));
-  d.append(title,warning,controls,legend,rows,footer);
+  const top=make('div',null,{className:'trainer-top'});
+  const back=button('← Back',()=>d.close());
+  back.setAttribute('aria-label','Back from Student Trainer');
+  top.append(back,title);
+  d.append(top,warning,controls,legend,rows,footer);
   document.body.append(d);
   function open(){
     if(sessionOpen||d.open)return;

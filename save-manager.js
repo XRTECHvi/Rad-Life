@@ -116,8 +116,7 @@
         storySession = null;
       }
       dialog.close();
-      if (kind === 'story') storySlots();
-      else showCover();
+      careerSlots();
       const refreshed = cover.querySelector(kind === 'story' ? '#rad-manage-story-saves' : '#rad-manage-career-saves');
       refreshed?.focus();
       toast('Deleted ' + name + ' · slot ' + id);
@@ -151,11 +150,13 @@
     }
   }
 
-  const previousCover = showCover;
-  showCover = function (...args) {
-    const result = previousCover.apply(this, args);
+  const previousCareerSlots = careerSlots;
+  careerSlots = function (...args) {
+    const result = previousCareerSlots.apply(this, args);
     markSlots('career', 'chooseSlot');
-    addManage('career', cover.querySelector('.grid'));
+    markSlots('story', 'storyOpen');
+    addManage('career', cover.querySelector('#rad-career-original .story-grid'));
+    addManage('story', cover.querySelector('#rad-career-story .story-grid'));
     return result;
   };
   const previousStorySlots = storySlots;

@@ -102,3 +102,15 @@ See PHASER-UPGRADE.md for the incremental Phaser integration, test coverage, fal
 See SPECIALTY-ACADEMY.md for the new IR/MRI/CT practice mode, safety gates, tests, limitations, and separate records.
 
 See [SUPERSTAR-V41.md](SUPERSTAR-V41.md) for the V4.1 training/audio patch.
+
+## v4.8 playtest
+See [V48-NAVIGATION-AND-EXAMS.md](V48-NAVIGATION-AND-EXAMS.md) for title navigation, exam back controls, portable beds, and technique carryover.
+
+## v4.9 playtest
+See [V49-FULL-SETUP-AND-DIALOGUE.md](V49-FULL-SETUP-AND-DIALOGUE.md) for full setup carryover and optional Story conversations.
+
+## v5.0 playtest
+See [V50-HOSPITAL-CUTAWAYS.md](V50-HOSPITAL-CUTAWAYS.md) for the three short animated hospital scenes.
+
+## v5.1 playtest
+See [V51-LIVING-HOSPITAL.md](V51-LIVING-HOSPITAL.md) for fullscreen dialogue, shift decisions, quest milestones, and revised cutaways.
